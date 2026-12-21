@@ -100,7 +100,7 @@ test('event excerpts are rendered in both portrait and landscape cards', async (
     const details = findElement(tree, 'event-details');
     assert.ok(qrCode, `${orientation} card should include its QR code`);
     assert.equal(containsNode(imageContainer, qrCode), orientation === 'portrait');
-    assert.equal(containsNode(details, qrCode), orientation === 'landscape');
+    assert.equal(containsNode(details, qrCode), false);
     const title = findElement(tree, 'event-title');
     const date = findElement(tree, 'event-date');
     const description = findElement(tree, 'event-description');
@@ -134,6 +134,7 @@ test('event excerpts are rendered in both portrait and landscape cards', async (
       assert.equal(cardNode.props.style.display, 'table');
       assert.equal(imageContainer.props.style.display, 'table-cell');
       assert.equal(details.props.style.display, 'table-cell');
+      assert.equal(containsNode(cardNode, qrCode), false);
     }
   }
 });
@@ -177,4 +178,21 @@ test('landscape details layer above the image pane', () => {
   const imageZIndex = Number(imageRule[1]);
   const detailsZIndex = Number(detailsRule[1]);
   assert.ok(detailsZIndex > imageZIndex);
+});
+
+test('landscape QR moves from bottom-left on HD to bottom-right on UHD', () => {
+  const css = fs.readFileSync('styles/legacy-event-card.css', 'utf8');
+  const defaultQr = css.match(/\.landscape-rotator \.event-qr-code\s*\{([^}]+)\}/);
+  const largeQr = css.match(/@media screen and \(orientation: landscape\) and \(min-width: 1200px\) \{[\s\S]*?\.landscape-rotator \.event-qr-code\s*\{([^}]+)\}/);
+  const uhdQr = css.match(/@media screen and \(orientation: landscape\) and \(min-width: 2560px\)[\s\S]*?\.landscape-rotator \.event-qr-code\s*\{([^}]+)\}/);
+
+  assert.ok(defaultQr);
+  assert.ok(largeQr);
+  assert.ok(uhdQr);
+  assert.match(defaultQr[1], /left:\s*32px/);
+  assert.match(defaultQr[1], /right:\s*auto/);
+  assert.match(largeQr[1], /left:\s*40px/);
+  assert.match(largeQr[1], /right:\s*auto/);
+  assert.match(uhdQr[1], /left:\s*auto/);
+  assert.match(uhdQr[1], /right:\s*48px/);
 });

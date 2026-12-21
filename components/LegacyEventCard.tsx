@@ -103,6 +103,7 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
   const qrCode = <img src={qrImage} width="120" height="120" alt="Scan for event information" className="event-qr-code" />;
 
   return (
+    <>
     <div
       className="event-card"
       style={landscapeCardStyle}
@@ -178,8 +179,9 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
             </p>
           )}
         </div>
-        {!isPortrait && qrCode}
       </div>
     </div>
+    {!isPortrait && qrCode}
+    </>
   );
 };

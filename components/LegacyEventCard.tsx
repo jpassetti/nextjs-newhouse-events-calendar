@@ -24,6 +24,10 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
   const imageFocusX = getPhotoFocusPercent(event.signage_photo_focus_x);
   const imageFocusY = getPhotoFocusPercent(event.signage_photo_focus_y);
   const title = getDisplayTitle(event.title);
+  const isPortrait = orientation === 'portrait';
+  const portraitImageStyle = isPortrait && imageUrl
+    ? { backgroundImage: `url("${imageUrl.replace(/(["\\])/g, '\\$1')}")` }
+    : undefined;
   const dateStr = event?.event_instances?.[0]?.event_instance?.start || event?.first_date || '';
   const date = formatDate(dateStr);
   
@@ -31,12 +35,7 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
   const eventDate = dateStr ? new Date(dateStr).toISOString().split('T')[0] : '';
   const eventUrl = `https://newhouse.syracuse.edu/event/${eventDate}/${event.urlname}`;
   
-  // Only truncate on portrait; show full description on landscape
   const rawDescription = event.description_text || event.description || '';
-  const isTruncated = true; // Always truncate
-  const showDescription = orientation === 'portrait'; // Only show description on portrait
-  
-  // Always truncate and parse to plain text
   const description = truncate(parseHtmlDescription(rawDescription));
   
   const formatted = event.room_number ? getFormattedLocation(event.room_number) : (event.location_name || '');
@@ -57,8 +56,13 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
     >
       <div className="event-image-container">
         <div className="event-image">
-          <div className="event-image-inner">
-            {imageUrl && <img src={imageUrl} alt={title} />}
+          <div
+            className={`event-image-inner${isPortrait && imageUrl ? ' event-image-inner--portrait' : ''}`}
+            style={portraitImageStyle}
+            role={isPortrait && imageUrl ? 'img' : undefined}
+            aria-label={isPortrait && imageUrl ? title : undefined}
+          >
+            {imageUrl && !isPortrait && <img src={imageUrl} alt={title} />}
           </div>
         </div>
         <img src={qrImage} width="120" height="120" alt="Scan for event information" className="event-qr-code" />
@@ -81,12 +85,12 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
             </div>
           )}
           </div>
-          {showDescription && description && (
+          {description && (
             <div className="event-description">
               {description}
             </div>
           )}
-          {showDescription && isTruncated && (
+          {orientation === 'portrait' && description && (
             <p className="event-qr-message">Scan QR code to view all event information.</p>
           )}
         </div>

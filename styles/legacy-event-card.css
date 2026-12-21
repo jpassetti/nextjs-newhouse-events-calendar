@@ -288,15 +288,6 @@
   margin: -10px 0 0 -10px;
 }
 
-.landscape-rotator .event-icon-box svg {
-  display: block;
-  stroke: #f76900;
-}
-
-.landscape-rotator .event-location .event-icon-box svg path {
-  fill: #f76900;
-}
-
 .landscape-rotator .event-qr-code {
   position: fixed;
   bottom: 32px;
@@ -372,6 +363,10 @@
   text-align: center;
 }
 
+.event-icon-box svg {
+  display: block;
+}
+
 .event-date-text,
 .event-location-text {
   display: table-cell;
@@ -424,15 +419,6 @@
   top: 50%;
   left: 50%;
   margin: -10px 0 0 -10px;
-}
-
-.portrait-display .event-icon-box svg {
-  display: block;
-  stroke: #f76900;
-}
-
-.portrait-display .event-location .event-icon-box svg path {
-  fill: #f76900;
 }
 
 /* Portrait UHD displays (2160 × 3840 and similar). */

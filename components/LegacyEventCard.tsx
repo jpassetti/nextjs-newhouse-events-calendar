@@ -25,6 +25,7 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
   const imageFocusY = getPhotoFocusPercent(event.signage_photo_focus_y);
   const title = getDisplayTitle(event.title);
   const isPortrait = orientation === 'portrait';
+  const landscapeTextStyle = isPortrait ? undefined : { color: '#fff' };
   const portraitImageStyle = isPortrait && imageUrl
     ? { backgroundImage: `url("${imageUrl.replace(/(["\\])/g, '\\$1')}")` }
     : undefined;
@@ -70,15 +71,15 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
       <div className="event-details">
         <div className="event-details-inner">
           {orientation === 'landscape' && <p className="event-kicker">Newhouse Events</p>}
-          <h2 className={`event-title ${orientation === 'landscape' ? 'event-title--medium' : ''}`}>{title}</h2>
+          <h2 className={`event-title ${orientation === 'landscape' ? 'event-title--medium' : ''}`} style={landscapeTextStyle}>{title}</h2>
           <div className="event-date-location-wrapper">
-          <div className="event-date">
-            <span className="event-icon-box"><Icon name="calendar" size={20} /></span>
+          <div className="event-date" style={landscapeTextStyle}>
+            <span className="event-icon-box"><Icon name="calendar" size={20} color="#f76900" /></span>
             <span className="event-date-text">{date}</span>
           </div>
           {event.room_number && (
-            <div className="event-location">
-              <span className="event-icon-box"><Icon name="location" size={20} /></span>
+            <div className="event-location" style={landscapeTextStyle}>
+              <span className="event-icon-box"><Icon name="location" size={20} color="#f76900" /></span>
               <span className="event-location-text">
                 {event.room_number && <span dangerouslySetInnerHTML={{ __html: formatted }} />}
               </span>

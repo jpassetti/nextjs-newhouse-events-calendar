@@ -44,8 +44,21 @@ function findElement(node, className) {
     }
     return null;
   }
-  if (node.props?.className === className) return node;
+  if (typeof node.props?.className === 'string' && node.props.className.split(/\s+/).includes(className)) return node;
   return findElement(node.props?.children, className);
+}
+
+function findProp(node, name, value) {
+  if (!node || typeof node !== 'object') return null;
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const match = findProp(child, name, value);
+      if (match) return match;
+    }
+    return null;
+  }
+  if (node.props?.[name] === value) return node;
+  return findProp(node.props?.children, name, value);
 }
 
 function textContent(node) {
@@ -66,7 +79,7 @@ test('event excerpts are rendered in both portrait and landscape cards', async (
     urlname: 'innovation-week',
     description_text: excerpt,
     description: null,
-    room_number: null,
+    room_number: 'Room 114',
     location_name: null,
   };
 
@@ -76,8 +89,12 @@ test('event excerpts are rendered in both portrait and landscape cards', async (
     assert.ok(renderedExcerpt, `${orientation} card should include an event excerpt`);
     assert.equal(textContent(renderedExcerpt), excerpt);
     assert.ok(findElement(tree, 'event-qr-code'), `${orientation} card should include its QR code`);
+    const title = findElement(tree, 'event-title');
+    const date = findElement(tree, 'event-date');
+    assert.ok(title);
+    assert.ok(date);
 
-    const image = findElement(tree, orientation === 'portrait' ? 'event-image-inner event-image-inner--portrait' : 'event-image-inner');
+    const image = findElement(tree, orientation === 'portrait' ? 'event-image-inner--portrait' : 'event-image-inner');
     assert.ok(image, `${orientation} card should include its featured image`);
     if (orientation === 'portrait') {
       assert.equal(image.props.role, 'img');
@@ -86,6 +103,10 @@ test('event excerpts are rendered in both portrait and landscape cards', async (
       assert.equal(image.props.children, false);
     } else {
       assert.equal(image.props.children.type, 'img');
+      assert.equal(title.props.style.color, '#fff');
+      assert.equal(date.props.style.color, '#fff');
+      assert.equal(findProp(tree, 'name', 'calendar').props.color, '#f76900');
+      assert.equal(findProp(tree, 'name', 'location').props.color, '#f76900');
     }
   }
 });

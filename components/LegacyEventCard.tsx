@@ -1,8 +1,8 @@
 // Legacy-compatible event card for digital signage. Replace values as needed.
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import QRCode from 'qrcode';
 import type { SUEvent } from '../types/SUEvent';
-import { getDisplayTitle, truncate, formatDate, parseHtmlDescription, parseHtmlToReact } from '../lib/eventUtils';
+import { getDisplayTitle, truncate, formatDate, parseHtmlDescription } from '../lib/eventUtils';
 import { getFormattedLocation } from '../lib/locationLookup';
 import Icon from './Icon';
 
@@ -11,8 +11,7 @@ export interface LegacyEventCardProps {
   orientation?: 'portrait' | 'landscape';
 }
 
-export const LegacyEventCard: React.FC<LegacyEventCardProps> = ({ event, orientation = 'portrait' }) => {
-  const qrCanvasRef = useRef<HTMLCanvasElement>(null);
+export const LegacyEventCard = async ({ event, orientation = 'portrait' }: LegacyEventCardProps) => {
 
   // Fallbacks for missing data
   const imageUrl = event.photo_url || null;
@@ -34,31 +33,22 @@ export const LegacyEventCard: React.FC<LegacyEventCardProps> = ({ event, orienta
   
   const formatted = event.room_number ? getFormattedLocation(event.room_number) : (event.location_name || '');
 
-  // Generate QR code when component mounts or eventUrl changes
-  useEffect(() => {
-    if (qrCanvasRef.current && eventUrl) {
-      QRCode.toCanvas(qrCanvasRef.current, eventUrl, {
-        width: 120,
-        margin: 1,
-        color: {
-          dark: '#000E54',
-          light: '#FFFFFF'
-        }
-      }).catch(err => {
-        console.error('QR Code generation failed:', err);
-      });
-    }
-  }, [eventUrl]);
+  // Generate a PNG on the server; the signage browser needs no canvas or React runtime.
+  const qrImage = await QRCode.toDataURL(eventUrl, {
+    width: 256,
+    margin: 1,
+    color: { dark: '#000E54', light: '#FFFFFF' },
+  });
 
   return (
     <div className="event-card">
       <div className="event-image-container">
         <div className="event-image">
           <div className="event-image-inner">
-            {imageUrl && <img src={imageUrl} alt={title} width="300" height="200" />}
+            {imageUrl && <img src={imageUrl} alt={title} />}
           </div>
         </div>
-        <canvas ref={qrCanvasRef} className="event-qr-code" />
+        <img src={qrImage} width="120" height="120" alt="Scan for event information" className="event-qr-code" />
       </div>
       <div className="event-details">
         <div className="event-details-inner">

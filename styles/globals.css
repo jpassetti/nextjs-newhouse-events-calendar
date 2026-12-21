@@ -1,4 +1,8 @@
-@import "tailwindcss";
+/* Basic reset in plain CSS: do not put signage styles inside cascade layers. */
+*, *:before, *:after { box-sizing: border-box; }
+img { border: 0; }
+body { line-height: 1.5; }
+
 
 /* Sherman Sans Font Faces */
 @font-face {
@@ -117,22 +121,4 @@ h1, h2, h3, h4, h5, h6 {
 
 p, span, a, li, ul, ol, button, input, textarea {
   font-family: 'ShermanSans', Arial, sans-serif;
-}
-
-/* Responsive orientation helpers */
-@media (orientation: portrait) {
-  .portrait\:flex-col { flex-direction: column; }
-}
-@media (orientation: landscape) {
-  .landscape\:flex-row { flex-direction: row; }
-}
-
-/* Container queries and fluid type example */
-:root {
-  --safe-margin: 3vmin;
-}
-
-/* Pager dot animation */
-.pager-dot {
-  transition: background 0.3s;
 }

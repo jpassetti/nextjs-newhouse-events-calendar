@@ -29,14 +29,19 @@
 }
 
 .event-image img {
-  width: 100%;
+  /* Let both dimensions follow the intrinsic ratio. A forced full width with
+     max-height squashes tall posters on older signage browsers. */
+  width: auto;
   height: auto;
+  max-width: 100%;
   display: block;
   max-height: 50vh;
+  margin: 0 auto;
 }
 
 /* QR code positioned in bottom right corner of image container */
 .event-qr-code {
+  box-sizing: content-box;
   position: absolute;
   bottom: 10px;
   right: 10px;
@@ -112,7 +117,7 @@
 }
 
 /* Landscape: side-by-side layout using table-cell */
-@media screen and (min-width: 1200px) {
+@media screen and (orientation: landscape) {
   .event-card {
     display: table;
     padding: 0;
@@ -138,7 +143,7 @@
   }
   .event-image img {
     max-width: 100%;
-    max-height: 100vh;
+    max-height: 50vh;
   }
   .event-details {
     display: table-cell;
@@ -222,7 +227,7 @@
 }
 
 /* Landscape cards: stack vertically (image + details) */
-@media screen and (min-width: 1200px) {
+@media screen and (orientation: landscape) {
   .landscape-rotator .event-card {
     display: block;
     width: 400px;
@@ -243,7 +248,7 @@
   }
   
   .landscape-rotator .event-image img {
-    width: 100%;
+    width: auto;
     height: auto;
   }
   
@@ -301,7 +306,7 @@
   background: transparent;
 }
 .rotator-three .event-image img {
-  width: 100%;
+  width: auto;
   height: auto;
   display: block;
 }
@@ -354,4 +359,122 @@
   font-size: 28px;
   margin-top: 10px;
   color: #000e54;
+}
+
+/* Select the server-rendered layout without client-side orientation detection. */
+.portrait-display { display: block; }
+.landscape-display { display: none; }
+@media screen and (orientation: landscape) {
+  .portrait-display { display: none; }
+  .landscape-display { display: block; }
+}
+
+/* Larger standard landscape screens. The UHD tier below overrides these sizes. */
+@media screen and (orientation: landscape) and (min-width: 1200px) {
+  .landscape-rotator .event-title--medium {
+    font-size: 40px;
+  }
+
+  .landscape-rotator .event-date,
+  .landscape-rotator .event-location {
+    font-size: 24px;
+  }
+}
+
+/* Large landscape displays (UHD and similar high-resolution screens). */
+@media screen and (orientation: landscape) and (min-width: 2560px) and (min-height: 1440px) {
+  .landscape-banner {
+    width: 200px;
+    padding: 24px 12px;
+  }
+
+  .landscape-banner img {
+    height: calc(100vh - 48px);
+    max-height: calc(100vh - 48px);
+  }
+
+  .landscape-rotator.landscape-cards-1 .landscape-card-wrapper {
+    width: 100%;
+  }
+
+  .landscape-rotator.landscape-cards-2 .landscape-card-wrapper {
+    width: 50%;
+  }
+
+  .landscape-rotator.landscape-cards-3 .landscape-card-wrapper {
+    width: 33.333%;
+  }
+
+  .landscape-rotator .landscape-card-wrapper {
+    padding: 24px;
+  }
+
+  .landscape-rotator .event-card {
+    width: 100%;
+    max-width: 1600px;
+    padding: 24px;
+  }
+
+  .landscape-rotator.landscape-cards-1 .event-card {
+    width: 60%;
+  }
+
+  .landscape-rotator .event-details {
+    padding: 24px;
+  }
+
+  .landscape-rotator .event-image img {
+    width: 85%;
+    height: auto;
+    max-width: 100%;
+    max-height: none;
+  }
+
+  .landscape-rotator.landscape-cards-1 .event-image img {
+    width: 50%;
+  }
+
+  .landscape-rotator.landscape-cards-2 .event-image img {
+    width: 60%;
+  }
+
+  .landscape-rotator .event-title--medium {
+    font-size: 72px;
+    line-height: 1.08;
+    margin-bottom: 24px;
+  }
+
+  .landscape-rotator .event-date,
+  .landscape-rotator .event-location {
+    font-size: 36px;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+
+  .landscape-rotator .event-date-location-wrapper {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  .landscape-rotator .event-icon-box {
+    width: 52px;
+    vertical-align: middle;
+  }
+
+  .landscape-rotator .event-icon-box svg {
+    transform: scale(1.75);
+  }
+
+  .landscape-rotator .event-date-text,
+  .landscape-rotator .event-location-text {
+    word-wrap: break-word;
+  }
+
+  .landscape-rotator .event-qr-code {
+    width: 240px;
+    height: 240px;
+    bottom: 24px;
+    right: 24px;
+    padding: 12px;
+  }
 }

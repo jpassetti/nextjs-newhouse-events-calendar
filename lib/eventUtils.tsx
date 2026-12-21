@@ -264,12 +264,17 @@ export function formatDate(dateStr: string): string {
   const apMonths = [
     'Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'Jun.', 'Jul.', 'Aug.', 'Sep.', 'Oct.', 'Nov.', 'Dec.'
   ];
-  const weekday = date.toLocaleString('en-US', { weekday: 'long', timeZone: 'America/New_York' });
-  const monthIdx = date.getMonth();
-  const month = apMonths[monthIdx];
-  const day = date.getDate();
-  const hour = date.getHours();
-  const minute = date.getMinutes();
+  // Formatting now happens on the server, whose timezone may differ from the screens.
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York', weekday: 'long', month: 'numeric',
+    day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23',
+  }).formatToParts(date);
+  const part = (type: string) => parts.find(value => value.type === type)?.value || '';
+  const weekday = part('weekday');
+  const month = apMonths[Number(part('month')) - 1];
+  const day = part('day');
+  const hour = Number(part('hour'));
+  const minute = Number(part('minute'));
   const isAM = hour < 12;
   let hour12 = hour % 12;
   if (hour12 === 0) hour12 = 12;

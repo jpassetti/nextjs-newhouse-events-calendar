@@ -1,10 +1,14 @@
-
 import { EventsRotator } from '../components/EventsRotator';
+import { getEvents } from '../lib/events';
 
-export default function Home() {
+// Pre-render HTML and regenerate it at most once an hour on the Next.js server.
+export const revalidate = 3600;
+
+export default async function Home() {
+  const events = await getEvents();
   return (
-    <main className="w-full h-screen min-h-0 min-w-0 bg-white text-black">
-      <EventsRotator />
+    <main>
+      <EventsRotator events={events} />
     </main>
   );
 }

@@ -12,13 +12,13 @@ npm run build
 npm start
 ```
 
-Deploy to a Next.js host that supports Incremental Static Regeneration (ISR). This is not `output: 'export'`: a directory of static files alone cannot regenerate itself hourly. When self-hosting multiple instances, use a shared cache or a single instance.
+Deploy to a Next.js host that supports Incremental Static Regeneration (ISR). This is not `output: 'export'`: a directory of static files alone cannot regenerate itself. When self-hosting multiple instances, use a shared cache or a single instance.
 
-## Hourly refresh and failure behavior
+## Temporary five-minute refresh and failure behavior
 
-`app/page.tsx` and the upstream fetch use a 3,600-second revalidation period. The initial HTML already contains events, descriptions, dates and PNG QR codes. Screen content does not depend on client-side React hydration, browser fetch, canvas, localStorage, or Tailwind.
+`app/page.tsx`, the events API route, and the upstream fetch use a 300-second revalidation period while the signs are being checked. `public/signage.js` requests the page every five minutes to trigger regeneration, then reloads one minute later to pick up the regenerated HTML. Extend these intervals back to one hour after verification. The initial HTML already contains events, descriptions, dates and PNG QR codes. Screen content does not depend on client-side React hydration, browser fetch, canvas, localStorage, or Tailwind.
 
-`public/signage.js` is deliberately ES5. It rotates the pre-rendered portrait cards and requests the document after one hour to trigger regeneration, then reloads the screen one minute later. This accounts for ISR serving the previous page while it regenerates in the background. This is request-driven regeneration, not a scheduled job or an exact wall-clock update guarantee.
+`public/signage.js` is deliberately ES5. The delayed reload accounts for ISR serving the previous page while it regenerates in the background. This is request-driven regeneration, not a scheduled job or an exact wall-clock update guarantee.
 
 Upstream failures throw during regeneration so Next.js retains the last successfully generated page and can retry. A valid empty feed shows the no-events screen. Initial builds fail if no valid feed is available. Browser offline storage has been removed; an entirely offline player reload is not guaranteed to retain the page. Test the player's own offline behavior.
 

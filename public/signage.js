@@ -16,5 +16,5 @@
     request.open('GET', window.location.href, true);
     request.send();
     window.setTimeout(function () { window.location.reload(); }, 60000);
-  }, 3600000);
+  }, 300000);
 }());

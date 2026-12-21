@@ -40,7 +40,7 @@ test('empty and single-event screens still refresh without rotation errors', () 
   for (const count of [0, 1]) {
     const p = player(count);
     p.timers[0].fn();
-    p.timers.find(t => t.ms === 3600000).fn();
+    p.timers.find(t => t.ms === 300000).fn();
     assert.deepEqual(p.requests[0], ['GET', 'http://signage.test/', true]);
     p.timers.find(t => t.ms === 60000).fn();
     assert.equal(p.window.reloaded, true);
@@ -60,7 +60,7 @@ function loadEvents(fetch) {
   const normalize = compile('lib/normalizeEvents.ts');
   return compile('lib/events.ts', () => normalize).getEvents;
 }
-test('feed loader sorts future events, limits to six and caches for one hour', async () => {
+test('feed loader sorts future events, limits to six and caches for five minutes', async () => {
   let options;
   const events = Array.from({ length: 8 }, (_, i) => ({ event: {
     id: i, title: 'Event ' + i, first_date: new Date(Date.now() + (8 - i) * 86400000).toISOString(),
@@ -70,7 +70,7 @@ test('feed loader sorts future events, limits to six and caches for one hour', a
   const result = await get();
   assert.equal(result.length, 6);
   assert.deepEqual(Array.from(result, e => e.id), [7, 6, 5, 4, 3, 2]);
-  assert.equal(options.next.revalidate, 3600);
+  assert.equal(options.next.revalidate, 300);
 });
 test('upstream and malformed-feed failures reject so ISR can retain the last good page', async () => {
   await assert.rejects(loadEvents(async () => ({ ok: false }))());

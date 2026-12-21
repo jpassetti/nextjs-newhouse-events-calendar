@@ -97,8 +97,10 @@ test('event excerpts are rendered in both portrait and landscape cards', async (
     assert.equal(textContent(renderedExcerpt), excerpt);
     const qrCode = findElement(tree, 'event-qr-code');
     const imageContainer = findElement(tree, 'event-image-container');
+    const details = findElement(tree, 'event-details');
     assert.ok(qrCode, `${orientation} card should include its QR code`);
     assert.equal(containsNode(imageContainer, qrCode), orientation === 'portrait');
+    assert.equal(containsNode(details, qrCode), orientation === 'landscape');
     const title = findElement(tree, 'event-title');
     const date = findElement(tree, 'event-date');
     const description = findElement(tree, 'event-description');
@@ -128,6 +130,10 @@ test('event excerpts are rendered in both portrait and landscape cards', async (
       assert.equal(image.props.children, false);
     } else {
       assert.equal(image.props.children.type, 'img');
+      const cardNode = findElement(tree, 'event-card');
+      assert.equal(cardNode.props.style.display, 'table');
+      assert.equal(imageContainer.props.style.display, 'table-cell');
+      assert.equal(details.props.style.display, 'table-cell');
     }
   }
 });
@@ -163,8 +169,8 @@ test('empty-feed typography is inline for the legacy signage browser', async () 
 
 test('landscape details layer above the image pane', () => {
   const css = fs.readFileSync('styles/legacy-event-card.css', 'utf8');
-  const imageRule = css.match(/\.landscape-rotator \.event-image-container\s*\{\s*position:\s*absolute;\s*z-index:\s*(\d+)/);
-  const detailsRule = css.match(/\.landscape-rotator \.event-details\s*\{\s*position:\s*absolute;\s*z-index:\s*(\d+)/);
+  const imageRule = css.match(/\.landscape-rotator \.event-image-container\s*\{\s*position:\s*relative;\s*z-index:\s*(\d+)/);
+  const detailsRule = css.match(/\.landscape-rotator \.event-details\s*\{\s*position:\s*relative;\s*z-index:\s*(\d+)/);
 
   assert.ok(imageRule);
   assert.ok(detailsRule);

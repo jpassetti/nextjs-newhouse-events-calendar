@@ -93,35 +93,25 @@
     });
   }
 
-  function setLandscapeImageTreatment(card, cardIndex) {
+  function setLandscapeImageTreatment(card) {
     var image = card.querySelector('.event-image img');
-    if (!image) return;
+    var imageContainer = card.querySelector('.event-image-container');
+    var details = card.querySelector('.event-details');
+    if (!image || !imageContainer || !details) return;
 
     function applyBackground(source, naturalWidth, naturalHeight) {
       if (window.innerWidth < window.innerHeight || !naturalWidth || !naturalHeight) return;
       source = source.replace(/(["\\])/g, '\\$1');
       var position = getPhotoFocusPercent(card, 'data-photo-focus-x') + '% ' +
         getPhotoFocusPercent(card, 'data-photo-focus-y') + '%';
-      var selector = '.landscape-rotator .landscape-card-wrapper:nth-child(' + (cardIndex + 1) + ') .event-card';
-      var style = document.createElement('style');
-      var rules;
+      var portraitPhoto = naturalHeight > naturalWidth;
 
-      if (naturalHeight > naturalWidth) {
-        rules = [
-          selector + ' .event-image-container{left:0;right:auto;width:40%;background-image:url("' + source + '");background-position:' + position + ';background-repeat:no-repeat;background-size:contain;}',
-          selector + ' .event-details{left:auto;right:0;width:60%;}',
-        ].join('\n');
-      } else {
-        rules = [
-          selector + ' .event-image-container{left:0;right:auto;width:60%;background-image:url("' + source + '");background-position:' + position + ';background-repeat:no-repeat;background-size:cover;}',
-          selector + ' .event-details{left:auto;right:0;width:40%;}',
-        ].join('\n');
-      }
-
-      style.type = 'text/css';
-      if (style.styleSheet) style.styleSheet.cssText = rules;
-      else style.appendChild(document.createTextNode(rules));
-      document.getElementsByTagName('head')[0].appendChild(style);
+      imageContainer.style.width = portraitPhoto ? '40%' : '60%';
+      imageContainer.style.backgroundImage = 'url("' + source + '")';
+      imageContainer.style.backgroundPosition = position;
+      imageContainer.style.backgroundRepeat = 'no-repeat';
+      imageContainer.style.backgroundSize = portraitPhoto ? 'contain' : 'cover';
+      details.style.width = portraitPhoto ? '60%' : '40%';
     }
 
     function applyFallbackImage() {
@@ -150,15 +140,14 @@
     }
   }
 
-  for (var cardIndex = 0; cardIndex < landscapeCards.length; cardIndex++) {
-    setLandscapeImageTreatment(landscapeCards[cardIndex], cardIndex);
-  }
-
   var typographyReady = false;
   window.addEventListener('load', function () {
     window.setTimeout(function () {
       typographyReady = true;
       applyResponsiveTypography();
+      for (var cardIndex = 0; cardIndex < landscapeCards.length; cardIndex++) {
+        setLandscapeImageTreatment(landscapeCards[cardIndex]);
+      }
     }, 2000);
   });
   window.addEventListener('resize', function () {

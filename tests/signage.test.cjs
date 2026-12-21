@@ -9,7 +9,6 @@ function player(count, portrait = true, landscapeCards = [], landscapeSlides = [
   const slides = Array.from({ length: count }, (_, i) => ({ style: { display: i ? 'none' : 'block' } }));
   const timers = [];
   const requests = [];
-  const styles = [];
   const imageRequests = [];
   const imageErrors = [];
   const eventListeners = {};
@@ -31,7 +30,6 @@ function player(count, portrait = true, landscapeCards = [], landscapeSlides = [
   typographySelectors.forEach(selector => {
     typographyElements[selector] = [{ style: {} }];
   });
-  const head = { appendChild: style => styles.push(style) };
   const window = {
     innerWidth: wide ? 3840 : portrait ? 1080 : 1920,
     innerHeight: wide ? 2160 : portrait ? 1920 : 1080,
@@ -64,12 +62,15 @@ function player(count, portrait = true, landscapeCards = [], landscapeSlides = [
         if (typographyElements[selector]) return typographyElements[selector];
         return landscapeCards;
       },
-      createElement: () => ({ styleSheet: { cssText: '' } }),
-      getElementsByTagName: () => [head],
     },
     XMLHttpRequest,
   });
-  return { slides, landscapeSlides, timers, requests, styles, imageRequests, imageErrors, window, eventListeners, typographyElements };
+  return { slides, landscapeSlides, timers, requests, imageRequests, imageErrors, window, eventListeners, typographyElements };
+}
+
+function finishLoad(player) {
+  player.eventListeners.load();
+  player.timers.find(timer => timer.ms === 2000).fn();
 }
 
 test('portrait cycles through all cards and wraps around', () => {
@@ -136,34 +137,44 @@ test('landscape images lead on the left and portrait images remain contained the
     complete: true, naturalWidth: 750, naturalHeight: 500,
     src: 'https://images.test/landscape.jpg',
   };
-  const makeCard = (image, focusX, focusY, signagePhotoUrl = null) => ({
-    className: 'event-card',
-    style: {},
-    getAttribute: name => {
-      if (name === 'data-photo-focus-x') return focusX;
-      if (name === 'data-photo-focus-y') return focusY;
-      if (name === 'data-signage-photo-url') return signagePhotoUrl;
-      return null;
-    },
-    querySelector: () => image,
-  });
+  const makeCard = (image, focusX, focusY, signagePhotoUrl = null) => {
+    const imageContainer = { style: {} };
+    const details = { style: {} };
+    return {
+      className: 'event-card',
+      style: {},
+      imageContainer,
+      details,
+      getAttribute: name => {
+        if (name === 'data-photo-focus-x') return focusX;
+        if (name === 'data-photo-focus-y') return focusY;
+        if (name === 'data-signage-photo-url') return signagePhotoUrl;
+        return null;
+      },
+      querySelector: selector => {
+        if (selector === '.event-image img') return image;
+        if (selector === '.event-image-container') return imageContainer;
+        if (selector === '.event-details') return details;
+        return null;
+      },
+    };
+  };
   const landscapeCard = makeCard(landscapeImage, '75', '40');
   const portraitCard = makeCard(portraitImage, '25', '65');
   const pendingImage = { complete: false, naturalWidth: 0, naturalHeight: 0, src: 'https://images.test/late.jpg' };
   const pendingCard = makeCard(pendingImage, '120', '-5');
   const p = player(0, false, [landscapeCard, portraitCard, pendingCard]);
-  const landscapeRules = p.styles[0].styleSheet.cssText;
-  const portraitRules = p.styles[1].styleSheet.cssText;
-  assert.match(landscapeRules, /landscape-card-wrapper:nth-child\(1\)/);
-  assert.match(landscapeRules, /event-image-container\{left:0;right:auto;width:60%;background-image:url\("https:\/\/images\.test\/landscape\.jpg"\)/);
-  assert.match(landscapeRules, /background-size:cover/);
-  assert.match(landscapeRules, /background-position:75% 40%/);
-  assert.match(landscapeRules, /event-details\{left:auto;right:0;width:40%;/);
-  assert.match(portraitRules, /event-image-container\{left:0;right:auto;width:40%;background-image:url\("https:\/\/images\.test\/portrait\.jpg"\)/);
-  assert.match(portraitRules, /background-size:contain/);
-  assert.match(portraitRules, /background-position:25% 65%/);
-  assert.match(portraitRules, /event-details\{left:auto;right:0;width:60%;/);
-  assert.doesNotMatch(landscapeRules + portraitRules, /rgba\(/);
+  finishLoad(p);
+  assert.equal(landscapeCard.imageContainer.style.width, '60%');
+  assert.equal(landscapeCard.imageContainer.style.backgroundImage, 'url("https://images.test/landscape.jpg")');
+  assert.equal(landscapeCard.imageContainer.style.backgroundSize, 'cover');
+  assert.equal(landscapeCard.imageContainer.style.backgroundPosition, '75% 40%');
+  assert.equal(landscapeCard.details.style.width, '40%');
+  assert.equal(portraitCard.imageContainer.style.width, '40%');
+  assert.equal(portraitCard.imageContainer.style.backgroundImage, 'url("https://images.test/portrait.jpg")');
+  assert.equal(portraitCard.imageContainer.style.backgroundSize, 'contain');
+  assert.equal(portraitCard.imageContainer.style.backgroundPosition, '25% 65%');
+  assert.equal(portraitCard.details.style.width, '60%');
   assert.equal(landscapeCard.className, 'event-card');
   assert.equal(landscapeCard.style.backgroundImage, undefined);
   assert.equal(pendingCard.className, 'event-card');
@@ -171,8 +182,9 @@ test('landscape images lead on the left and portrait images remain contained the
   pendingImage.naturalWidth = 400;
   pendingImage.naturalHeight = 600;
   pendingImage.onload();
-  assert.match(p.styles[2].styleSheet.cssText, /landscape-card-wrapper:nth-child\(3\)/);
-  assert.match(p.styles[2].styleSheet.cssText, /background-position:50% 50%/);
+  assert.equal(pendingCard.imageContainer.style.width, '40%');
+  assert.equal(pendingCard.imageContainer.style.backgroundPosition, '50% 50%');
+  assert.equal(pendingCard.details.style.width, '60%');
   assert.equal(portraitCard.className, 'event-card');
   assert.equal(portraitCard.style.backgroundImage, undefined);
 });
@@ -182,27 +194,41 @@ test('higher-resolution landscape images load with focal positioning and fall ba
   const fallbackUrl = 'https://images.test/huge.jpg';
   const makeSourceCard = () => {
     const image = { complete: true, naturalWidth: 750, naturalHeight: 500, src: fallbackUrl };
+    const imageContainer = { style: {} };
+    const details = { style: {} };
     const card = {
+      imageContainer,
+      details,
       getAttribute: name => name === 'data-photo-focus-x' ? '80' :
         name === 'data-photo-focus-y' ? '35' :
           name === 'data-signage-photo-url' ? highResolutionUrl : null,
-      querySelector: () => image,
+      querySelector: selector => {
+        if (selector === '.event-image img') return image;
+        if (selector === '.event-image-container') return imageContainer;
+        if (selector === '.event-details') return details;
+        return null;
+      },
     };
     return card;
   };
 
-  const loaded = player(0, false, [makeSourceCard()]);
+  const loadedCard = makeSourceCard();
+  const loaded = player(0, false, [loadedCard]);
+  finishLoad(loaded);
   const highResolutionImage = loaded.imageRequests[0];
   highResolutionImage.naturalWidth = 3840;
   highResolutionImage.naturalHeight = 2160;
   highResolutionImage.onload();
-  assert.match(loaded.styles[0].styleSheet.cssText, /background-image:url\("https:\/\/images\.test\/high-resolution\.jpg"\)/);
-  assert.match(loaded.styles[0].styleSheet.cssText, /background-position:80% 35%/);
+  assert.equal(loadedCard.imageContainer.style.backgroundImage, 'url("https://images.test/high-resolution.jpg")');
+  assert.equal(loadedCard.imageContainer.style.backgroundPosition, '80% 35%');
+  assert.equal(loadedCard.details.style.width, '40%');
 
-  const failed = player(0, false, [makeSourceCard()]);
+  const failedCard = makeSourceCard();
+  const failed = player(0, false, [failedCard]);
+  finishLoad(failed);
   failed.imageRequests[0].onerror();
   assert.equal(failed.imageErrors.length, 1);
-  assert.match(failed.styles[0].styleSheet.cssText, /background-image:url\("https:\/\/images\.test\/huge\.jpg"\)/);
+  assert.equal(failedCard.imageContainer.style.backgroundImage, 'url("https://images.test/huge.jpg")');
 });
 
 // Exercise the server feed loader without accessing the real feed or credentials.

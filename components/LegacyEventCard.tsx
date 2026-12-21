@@ -54,6 +54,31 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
     textAlign: 'left',
   };
   const iconBoxStyle: React.CSSProperties = { textAlign: 'center' };
+  const landscapeCardStyle: React.CSSProperties | undefined = isPortrait ? undefined : {
+    display: 'table',
+    width: '100%',
+    height: '100vh',
+    tableLayout: 'fixed',
+  };
+  const landscapeImageContainerStyle: React.CSSProperties | undefined = isPortrait ? undefined : {
+    position: 'relative',
+    display: 'table-cell',
+    width: '60%',
+    height: '100vh',
+    margin: 0,
+    padding: 0,
+    verticalAlign: 'middle',
+    zIndex: 1,
+  };
+  const landscapeDetailsStyle: React.CSSProperties | undefined = isPortrait ? undefined : {
+    position: 'relative',
+    display: 'table-cell',
+    width: '40%',
+    height: '100vh',
+    boxSizing: 'border-box',
+    verticalAlign: 'middle',
+    zIndex: 2,
+  };
   const portraitImageStyle = isPortrait && imageUrl
     ? { backgroundImage: `url("${imageUrl.replace(/(["\\])/g, '\\$1')}")` }
     : undefined;
@@ -80,11 +105,12 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
   return (
     <div
       className="event-card"
+      style={landscapeCardStyle}
       data-photo-focus-x={imageFocusX}
       data-photo-focus-y={imageFocusY}
       data-signage-photo-url={orientation === 'landscape' ? signageImageUrl || undefined : undefined}
     >
-      <div className="event-image-container">
+      <div className="event-image-container" style={landscapeImageContainerStyle}>
         <div className="event-image">
           <div
             className={`event-image-inner${isPortrait && imageUrl ? ' event-image-inner--portrait' : ''}`}
@@ -97,8 +123,7 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
         </div>
         {isPortrait && qrCode}
       </div>
-      {!isPortrait && qrCode}
-      <div className="event-details">
+      <div className="event-details" style={landscapeDetailsStyle}>
         <div className="event-details-inner">
           {orientation === 'landscape' && (
             <p
@@ -153,8 +178,8 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
             </p>
           )}
         </div>
+        {!isPortrait && qrCode}
       </div>
-      <div style={{ clear: 'both' }}></div>
     </div>
   );
 };

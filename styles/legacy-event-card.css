@@ -159,10 +159,11 @@
 
 .landscape-rotator .event-card {
   position: relative;
-  display: block;
+  display: table;
   width: 100%;
   max-width: none;
   height: 100vh;
+  table-layout: fixed;
   margin: 0;
   padding: 0;
   border: 0;
@@ -176,14 +177,14 @@
 }
 
 .landscape-rotator .event-image-container {
-  position: absolute;
+  position: relative;
   z-index: 1;
-  top: 0;
-  left: 0;
+  display: table-cell;
   width: 60%;
-  height: 100%;
+  height: 100vh;
   margin: 0;
   padding: 0;
+  vertical-align: middle;
   background-color: #000e54;
 }
 
@@ -192,22 +193,21 @@
 }
 
 .landscape-rotator .event-details {
-  position: absolute;
+  position: relative;
   z-index: 2;
-  top: 0;
-  right: 0;
-  display: table;
+  display: table-cell;
   width: 40%;
-  height: 100%;
+  height: 100vh;
   margin: 0;
   padding: 36px;
+  box-sizing: border-box;
+  vertical-align: middle;
   background-color: #000e54;
 }
 
 .landscape-rotator .event-details-inner {
-  display: table-cell;
+  display: block;
   padding: 0;
-  vertical-align: middle;
 }
 
 .landscape-rotator .event-kicker {
@@ -259,7 +259,7 @@
 }
 
 .landscape-rotator .event-qr-code {
-  position: fixed;
+  position: absolute;
   bottom: 32px;
   right: 32px;
   width: 120px;

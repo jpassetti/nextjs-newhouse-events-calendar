@@ -61,6 +61,13 @@ function findProp(node, name, value) {
   return findProp(node.props?.children, name, value);
 }
 
+function containsNode(parent, target) {
+  if (parent === target) return true;
+  if (!parent || typeof parent !== 'object') return false;
+  if (Array.isArray(parent)) return parent.some(child => containsNode(child, target));
+  return containsNode(parent.props?.children, target);
+}
+
 function textContent(node) {
   if (node === null || node === undefined || typeof node === 'boolean') return '';
   if (Array.isArray(node)) return node.map(textContent).join('');
@@ -88,7 +95,10 @@ test('event excerpts are rendered in both portrait and landscape cards', async (
     const renderedExcerpt = findElement(tree, 'event-description');
     assert.ok(renderedExcerpt, `${orientation} card should include an event excerpt`);
     assert.equal(textContent(renderedExcerpt), excerpt);
-    assert.ok(findElement(tree, 'event-qr-code'), `${orientation} card should include its QR code`);
+    const qrCode = findElement(tree, 'event-qr-code');
+    const imageContainer = findElement(tree, 'event-image-container');
+    assert.ok(qrCode, `${orientation} card should include its QR code`);
+    assert.equal(containsNode(imageContainer, qrCode), orientation === 'portrait');
     const title = findElement(tree, 'event-title');
     const date = findElement(tree, 'event-date');
     const description = findElement(tree, 'event-description');
@@ -149,4 +159,16 @@ test('empty-feed typography is inline for the legacy signage browser', async () 
   assert.equal(title.props.style.color, '#fff');
   assert.equal(text.props.style.fontSize, 24);
   assert.equal(text.props.style.color, '#fff');
+});
+
+test('landscape details layer above the image pane', () => {
+  const css = fs.readFileSync('styles/legacy-event-card.css', 'utf8');
+  const imageRule = css.match(/\.landscape-rotator \.event-image-container\s*\{\s*position:\s*absolute;\s*z-index:\s*(\d+)/);
+  const detailsRule = css.match(/\.landscape-rotator \.event-details\s*\{\s*position:\s*absolute;\s*z-index:\s*(\d+)/);
+
+  assert.ok(imageRule);
+  assert.ok(detailsRule);
+  const imageZIndex = Number(imageRule[1]);
+  const detailsZIndex = Number(detailsRule[1]);
+  assert.ok(detailsZIndex > imageZIndex);
 });

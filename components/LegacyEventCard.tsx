@@ -75,6 +75,7 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
     margin: 1,
     color: { dark: '#000E54', light: '#FFFFFF' },
   });
+  const qrCode = <img src={qrImage} width="120" height="120" alt="Scan for event information" className="event-qr-code" />;
 
   return (
     <div
@@ -94,8 +95,9 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
             {imageUrl && !isPortrait && <img src={imageUrl} alt={title} />}
           </div>
         </div>
-        <img src={qrImage} width="120" height="120" alt="Scan for event information" className="event-qr-code" />
+        {isPortrait && qrCode}
       </div>
+      {!isPortrait && qrCode}
       <div className="event-details">
         <div className="event-details-inner">
           {orientation === 'landscape' && (

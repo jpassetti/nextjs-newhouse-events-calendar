@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getEvents } from '../../../lib/events';
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export async function GET() {
   try {

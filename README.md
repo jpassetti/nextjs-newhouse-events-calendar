@@ -1,6 +1,6 @@
 # Newhouse digital signage
 
-Events for Four Winds screens, using plain CSS and server-generated HTML. The page supports portrait rotation (10 seconds per event) and the existing landscape layout (the first three events). Up to six upcoming events are fetched and sorted by start time.
+Events for Four Winds screens, using plain CSS and server-generated HTML. Portrait screens rotate through events every 10 seconds. Landscape screens show the first three events one at a time, creating a 30-second cycle. Up to six upcoming events are fetched and sorted by start time.
 
 ## Run and deploy
 
@@ -14,21 +14,21 @@ npm start
 
 Deploy to a Next.js host that supports Incremental Static Regeneration (ISR). This is not `output: 'export'`: a directory of static files alone cannot regenerate itself. When self-hosting multiple instances, use a shared cache or a single instance.
 
-## Temporary five-minute refresh and failure behavior
+## Hourly refresh and failure behavior
 
-`app/page.tsx`, the events API route, and the upstream fetch use a 300-second revalidation period while the signs are being checked. `public/signage.js` requests the page every five minutes to trigger regeneration, then reloads one minute later to pick up the regenerated HTML. Extend these intervals back to one hour after verification. The initial HTML already contains events, descriptions, dates and PNG QR codes. Screen content does not depend on client-side React hydration, browser fetch, canvas, localStorage, or Tailwind.
+`app/page.tsx`, the events API route, and the upstream fetch use a 3,600-second revalidation period. `public/signage.js` requests the page every hour to trigger regeneration, then reloads one minute later to pick up the regenerated HTML. The initial HTML already contains events, descriptions, dates and PNG QR codes. Screen content does not depend on client-side React hydration, browser fetch, canvas, localStorage, or Tailwind.
 
-`public/signage.js` is deliberately ES5. The delayed reload accounts for ISR serving the previous page while it regenerates in the background. This is request-driven regeneration, not a scheduled job or an exact wall-clock update guarantee.
+`public/signage.js` is deliberately ES5. Landscape slides place the featured image on the left and the event information in a fixed SU navy panel on the right. Horizontal images fill the left area with proportional cropping; portrait images use a contained, full-height area without stretching or cropping. The text is left-aligned, and the QR stays in the lower-right corner. The delayed reload accounts for ISR serving the previous page while it regenerates in the background. This is request-driven regeneration, not a scheduled job or an exact wall-clock update guarantee.
 
 Upstream failures throw during regeneration so Next.js retains the last successfully generated page and can retry. A valid empty feed shows the no-events screen. Initial builds fail if no valid feed is available. Browser offline storage has been removed; an entirely offline player reload is not guaranteed to retain the page. Test the player's own offline behavior.
 
 ## Image and browser compatibility
 
-Featured images keep their intrinsic proportions with `height: auto` and `max-width: 100%`. Standard layouts use their natural size up to 50vh high. In high-resolution landscape, images use 50%, 60%, or 85% of the card width for one, two, or three cards, respectively, with automatic height and no height cap. Portrait images therefore grow proportionally rather than being stretched horizontally. QR codes are generated at high resolution on the server and displayed larger in the high-resolution landscape tier.
+Portrait-screen featured images keep their intrinsic proportions with `height: auto` and `max-width: 100%`. On landscape screens, horizontal images occupy the left 60% using `background-size: cover`; portrait images occupy the left 40% using `background-size: contain`. Focal position defaults to center and can be set per event with optional numeric `signage_photo_focus_x` and `signage_photo_focus_y` feed fields (0–100 percent). An optional `signage_photo_url` feed field can provide a higher-resolution landscape asset; the current Localist `photo_url` fallback is about 750×500 pixels, so UHD sharpness depends on the feed supplying a larger source. Failed overrides are reported and fall back to `photo_url`. The right-side SU navy panel uses left-aligned white text and a small orange Newhouse Events label; the QR code stays in the lower-right corner.
 
 CSS uses tables, media queries and basic sizing. There is no dependency on Grid, flexbox gap, CSS variables, cascade layers, `aspect-ratio`, or `object-fit`. Orientation is selected with CSS media queries, rather than viewport width or client-side React state.
 
-Typography uses fixed pixel sizes for legacy browsers: portrait titles/details/descriptions are 48/19/28px; compact landscape titles/details are 32/19px; landscape screens at least 1200px wide use 40/24px; and viewports at least 2560 × 1440 use 72/36px. In the high-resolution tier, one or two cards stay centered and capped, while three cards expand evenly across the screen. Spacing and QR codes grow, and the banner column widens to fit its full-height graphic.
+Typography uses fixed pixel sizes for legacy browsers: HD portrait screens use a 48px title, 24px date/location, and 28px description; UHD portrait screens use 96/40/40px with a 32px QR prompt. Compact landscape uses 34/20px; landscape screens at least 1200px wide use 48/24px; UHD landscape uses a 96px title, 48px event details, and a 30px label. No-event screens also scale up on UHD. Landscape cards advance every 10 seconds; the first three events complete a 30-second cycle. Spacing, icons and QR codes grow in the high-resolution tier.
 
 Next.js still emits its own framework scripts. Next.js 15 officially supports modern browsers, not IE11; these changes remove the signage display's dependency on those scripts, rather than claiming framework support for IE11. Verify the deployed page on a Four Winds player before rolling it out across screens, including external fonts, images, TLS, rotation, QR scanning and the refresh cycle. Old prototype components such as `EventSlide.tsx` are not used by the signage page.
 
@@ -38,7 +38,6 @@ Next.js still emits its own framework scripts. Next.js 15 officially supports mo
 - Added `npm run health` for lint, TypeScript, tests, and a production build.
 - Resolved the remaining audit findings, including the lint dependency advisories. Next.js 15 pins PostCSS 8.4.31, so a scoped npm override uses the patched PostCSS **8.5.23** release.
 - `npm audit` reports **0 vulnerabilities**. `npm outdated` still reports newer major releases, including Next.js 16 and ESLint 10; review those separately before upgrading the framework/toolchain and verifying the signage players.
-- Landscape still shows only the first three events; events four through six appear only in portrait rotation. Confirm whether landscape should eventually page through all events.
 - Landscape still shows only the first three events; events four through six appear only in portrait rotation. Confirm whether landscape should eventually page through all events.
 
 Official references: [Next.js 15 browser support](https://nextjs.org/docs/15/architecture/supported-browsers), [ISR behavior and deployment](https://nextjs.org/docs/app/guides/incremental-static-regeneration), [Tailwind compatibility](https://tailwindcss.com/docs/compatibility).
@@ -51,4 +50,4 @@ npm run audit
 npm outdated
 ```
 
-`npm run health` runs lint, TypeScript checking, tests, and a production build. `npm run audit` reports dependency advisories, and `npm outdated` lists available package updates. Tests exercise rotation, orientation changes, empty/single-event refreshes, feed ordering/limits, caching configuration and failure propagation. Image proportions were also checked in a modern browser using server-rendered landscape, portrait and square fixtures; actual Four Winds testing is still required.
+`npm run health` runs lint, TypeScript checking, tests, and a production build. `npm run audit` reports dependency advisories, and `npm outdated` lists available package updates. Tests exercise rotation, orientation changes, empty/single-event refreshes, landscape and portrait image treatments, feed ordering/limits, caching configuration and failure propagation. Verify the full-screen crops on the deployed Four Winds player before rolling out across screens.

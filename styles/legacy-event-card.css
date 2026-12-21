@@ -96,6 +96,17 @@
   color: #ffffff;
   margin: 0 0 16px 0;
 }
+
+@media screen and (min-width: 1440px) and (min-height: 1440px) {
+  .no-events-title {
+    font-size: 96px;
+  }
+
+  .no-events-text {
+    font-size: 48px;
+  }
+}
+
 .no-events-qr {
   /* override generic .event-qr-code absolute positioning and background */
   position: static;
@@ -116,160 +127,160 @@
   box-shadow: 0 2px 8px rgba(0,0,0,0.12);
 }
 
-/* Landscape: side-by-side layout using table-cell */
+/* Landscape slides fill the screen; legacy table layout keeps the panel's content centered. */
+.portrait-display { display: block; }
+.landscape-display { display: none; width: 100%; height: 100vh; }
 @media screen and (orientation: landscape) {
-  .event-card {
-    display: table;
-    padding: 0;
-    width: 100%;
-    height: 100vh;
-    table-layout: fixed;
-  }
-  .event-image-container {
-    display: table-cell;
-    width: 50%;
-    height: 100%;
-    padding: 1rem;
-    vertical-align: middle;
-    text-align: center;
-    margin-bottom: 0;
-    background-color: #000e54;
-    position: relative;
-  }
-  .event-image {
-    width: 100%;
-    background-color: transparent;
-    margin-bottom: 0;
-  }
-  .event-image img {
-    max-width: 100%;
-    max-height: 50vh;
-  }
-  .event-details {
-    display: table-cell;
-    width: 50%;
-    height: 100%;
-    padding: 1.5rem;
-    vertical-align: middle;
-    /* background-color: white; */
-  }
-  .event-details-inner {
-    padding: 1.5rem;
-    overflow-y: auto;
-  }
-}
-
-/* Landscape multi-card layout */
-.landscape-layout {
-  display: table;
-  width: 100%;
-  height: 100vh;
-  table-layout: fixed;
-}
-
-.landscape-banner {
-  display: table-cell;
-  width: 160px;
-  padding: 16px 12px;
-  vertical-align: middle;
-  text-align: center;
-}
-
-.landscape-banner img {
-  display: block;
-  height: calc(100vh - 32px);
-  max-height: calc(100vh - 32px);
-  width: auto;
-  margin: 0 auto;
-  object-fit: contain;
+  .portrait-display { display: none; }
+  .landscape-display { display: block; }
 }
 
 .landscape-rotator {
-  display: table;
+  position: relative;
   width: 100%;
   height: 100vh;
-  table-layout: fixed;
-  text-align: center;
+  overflow: hidden;
+  background-color: #000e54;
 }
 
 .landscape-card-wrapper {
-  display: table-cell;
-  vertical-align: top;
-  padding: 1rem;
-  width: 400px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  padding: 0;
+  margin: 0;
 }
 
-/* Center single card */
-.landscape-cards-1 {
+.landscape-rotator .event-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: #000e54;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  color: #fff;
+  text-align: left;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.landscape-rotator .event-image-container {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: 60%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: #000e54;
+}
+
+.landscape-rotator .event-image {
+  display: none;
+}
+
+.landscape-rotator .event-details {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  display: table;
+  width: 40%;
+  height: 100%;
+  margin: 0;
+  padding: 36px;
+  background-color: #000e54;
+  color: #fff;
+  text-align: left;
+}
+
+.landscape-rotator .event-details-inner {
+  display: table-cell;
+  padding: 0;
+  vertical-align: middle;
+}
+
+.landscape-rotator .event-kicker {
+  margin: 0 0 20px;
+  color: #f76900;
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.landscape-rotator .event-title--medium {
+  margin-bottom: 20px;
+  color: #fff;
+  font-size: 34px;
+  line-height: 1.1;
+}
+
+.landscape-rotator .event-date,
+.landscape-rotator .event-location {
+  position: relative;
+  display: block;
+  min-height: 1.5em;
+  padding-left: 32px;
+  color: #fff;
+  font-size: 20px;
+}
+
+.landscape-rotator .event-date-text,
+.landscape-rotator .event-location-text {
+  display: block;
+  padding-left: 0;
+}
+
+.landscape-rotator .event-date-location-wrapper {
+  border-top: 1px solid #fff;
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+.landscape-rotator .event-icon-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 32px;
+  height: 100%;
   text-align: center;
 }
-.landscape-cards-1 .landscape-card-wrapper {
-  display: table-cell;
-  vertical-align: top;
+
+.landscape-rotator .event-icon-box > span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -10px 0 0 -10px;
 }
 
-/* Center two cards */
-.landscape-cards-2 {
-  text-align: center;
-}
-.landscape-cards-2 .landscape-card-wrapper {
-  display: table-cell;
-  vertical-align: top;
+.landscape-rotator .event-icon-box svg {
+  display: block;
+  stroke: #f76900;
 }
 
-/* Three cards evenly distributed */
-.landscape-cards-3 {
-  text-align: center;
-}
-.landscape-cards-3 .landscape-card-wrapper {
-  display: table-cell;
-  vertical-align: top;
+.landscape-rotator .event-location .event-icon-box svg path {
+  fill: #f76900;
 }
 
-/* Landscape cards: stack vertically (image + details) */
-@media screen and (orientation: landscape) {
-  .landscape-rotator .event-card {
-    display: block;
-    width: 400px;
-    height: 100%;
-    padding: 0;
-    margin: 0 auto;
-    text-align: left;
-    position: relative;
-  }
-  
-  .landscape-rotator .event-image-container {
-    display: block;
-    width: 100%;
-    height: auto;
-    padding: 0;
-    background-color: #000e54;
-    position: static;
-  }
-  
-  .landscape-rotator .event-image img {
-    width: auto;
-    height: auto;
-  }
-  
-  .landscape-rotator .event-details {
-    display: block;
-    width: 100%;
-    height: auto;
-    padding: 1.5rem;
-    text-align: left;
-  }
-  
-  .landscape-rotator .event-details-inner {
-    padding: 0;
-    text-align: left;
-  }
-
-  .landscape-rotator .event-qr-code {
-    position: absolute;
-    bottom: 12px;
-    right: 12px;
-  }
+.landscape-rotator .event-qr-code {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  width: 120px;
+  height: 120px;
+  padding: 10px;
 }
 
 /* Rotator three-up layout: container uses table layout; each child is table-cell */
@@ -324,7 +335,7 @@
 
 .event-date,
 .event-location {
-  font-size: 19px;
+  font-size: 24px;
   margin-bottom: 6px;
   color: #000e54;
   display: table;
@@ -361,108 +372,175 @@
   color: #000e54;
 }
 
-/* Select the server-rendered layout without client-side orientation detection. */
-.portrait-display { display: block; }
-.landscape-display { display: none; }
-@media screen and (orientation: landscape) {
-  .portrait-display { display: none; }
-  .landscape-display { display: block; }
+.portrait-display .event-date,
+.portrait-display .event-location {
+  position: relative;
+  display: block;
+  min-height: 1.5em;
+  padding-left: 30px;
 }
 
-/* Larger standard landscape screens. The UHD tier below overrides these sizes. */
+.portrait-display .event-date-text,
+.portrait-display .event-location-text {
+  display: block;
+  padding-left: 8px;
+}
+
+.portrait-display .event-icon-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 30px;
+  height: 100%;
+  text-align: center;
+}
+
+.portrait-display .event-icon-box > span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -10px 0 0 -10px;
+}
+
+.portrait-display .event-icon-box svg {
+  display: block;
+  stroke: #f76900;
+}
+
+.portrait-display .event-location .event-icon-box svg path {
+  fill: #f76900;
+}
+
+/* Portrait UHD displays (2160 × 3840 and similar). */
+@media screen and (orientation: portrait) and (min-width: 1440px) and (min-height: 2560px) {
+  .portrait-display .event-title {
+    font-size: 96px;
+    line-height: 1.08;
+    margin-bottom: 32px;
+  }
+
+  .portrait-display .event-details {
+    padding: 48px;
+  }
+
+  .portrait-display .event-details-inner {
+    padding: 32px;
+  }
+
+  .portrait-display .event-date,
+  .portrait-display .event-location {
+    font-size: 40px;
+    line-height: 1.25;
+    min-height: 1.25em;
+    margin-bottom: 12px;
+    padding-left: 48px;
+  }
+
+  .portrait-display .event-icon-box {
+    width: 48px;
+  }
+
+  .portrait-display .event-description {
+    font-size: 40px;
+    line-height: 1.3;
+    margin-top: 24px;
+  }
+
+  .portrait-display .event-qr-message {
+    font-size: 32px;
+    line-height: 1.25;
+    padding: 20px;
+  }
+}
+
+/* Larger landscape screens. */
 @media screen and (orientation: landscape) and (min-width: 1200px) {
   .landscape-rotator .event-title--medium {
-    font-size: 40px;
+    font-size: 48px;
+  }
+
+  .landscape-rotator .event-details {
+    padding: 48px;
   }
 
   .landscape-rotator .event-date,
   .landscape-rotator .event-location {
     font-size: 24px;
   }
+
+  .landscape-rotator .event-date,
+  .landscape-rotator .event-location {
+    padding-left: 32px;
+  }
+
+  .landscape-rotator .event-icon-box {
+    width: 32px;
+  }
+
+  .landscape-rotator .event-icon-box svg {
+    transform: scale(1);
+  }
+
+  .landscape-rotator .event-qr-code {
+    width: 160px;
+    height: 160px;
+    bottom: 40px;
+    right: 40px;
+    padding: 12px;
+  }
 }
 
 /* Large landscape displays (UHD and similar high-resolution screens). */
 @media screen and (orientation: landscape) and (min-width: 2560px) and (min-height: 1440px) {
-  .landscape-banner {
-    width: 200px;
-    padding: 24px 12px;
+  .landscape-rotator .event-kicker {
+    margin-bottom: 32px;
+    font-size: 30px;
+    line-height: 1.2;
   }
 
-  .landscape-banner img {
-    height: calc(100vh - 48px);
-    max-height: calc(100vh - 48px);
+  .no-events-title {
+    font-size: 96px;
   }
 
-  .landscape-rotator.landscape-cards-1 .landscape-card-wrapper {
-    width: 100%;
-  }
-
-  .landscape-rotator.landscape-cards-2 .landscape-card-wrapper {
-    width: 50%;
-  }
-
-  .landscape-rotator.landscape-cards-3 .landscape-card-wrapper {
-    width: 33.333%;
-  }
-
-  .landscape-rotator .landscape-card-wrapper {
-    padding: 24px;
-  }
-
-  .landscape-rotator .event-card {
-    width: 100%;
-    max-width: 1600px;
-    padding: 24px;
-  }
-
-  .landscape-rotator.landscape-cards-1 .event-card {
-    width: 60%;
+  .no-events-text {
+    font-size: 48px;
   }
 
   .landscape-rotator .event-details {
-    padding: 24px;
-  }
-
-  .landscape-rotator .event-image img {
-    width: 85%;
-    height: auto;
-    max-width: 100%;
-    max-height: none;
-  }
-
-  .landscape-rotator.landscape-cards-1 .event-image img {
-    width: 50%;
-  }
-
-  .landscape-rotator.landscape-cards-2 .event-image img {
-    width: 60%;
+    padding: 72px;
   }
 
   .landscape-rotator .event-title--medium {
-    font-size: 72px;
+    font-size: 96px;
     line-height: 1.08;
-    margin-bottom: 24px;
+    margin-bottom: 32px;
   }
 
   .landscape-rotator .event-date,
   .landscape-rotator .event-location {
-    font-size: 36px;
-    line-height: 1.2;
-    margin-bottom: 10px;
+    font-size: 48px;
+    line-height: 1.25;
+    min-height: 1.25em;
+    margin-bottom: 12px;
   }
 
   .landscape-rotator .event-date-location-wrapper {
-    padding-top: 24px;
-    padding-bottom: 24px;
+    padding-top: 32px;
+    padding-bottom: 32px;
   }
 
   .landscape-rotator .event-icon-box {
-    width: 52px;
-    vertical-align: middle;
+    width: 48px;
+  }
+
+  .landscape-rotator .event-date,
+  .landscape-rotator .event-location {
+    padding-left: 48px;
   }
 
   .landscape-rotator .event-icon-box svg {
-    transform: scale(1.75);
+    transform: scale(1.5);
   }
 
   .landscape-rotator .event-date-text,
@@ -473,8 +551,8 @@
   .landscape-rotator .event-qr-code {
     width: 240px;
     height: 240px;
-    bottom: 24px;
-    right: 24px;
+    bottom: 48px;
+    right: 48px;
     padding: 12px;
   }
 }

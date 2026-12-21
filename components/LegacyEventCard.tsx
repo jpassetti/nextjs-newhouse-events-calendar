@@ -6,6 +6,11 @@ import { getDisplayTitle, truncate, formatDate, parseHtmlDescription } from '../
 import { getFormattedLocation } from '../lib/locationLookup';
 import Icon from './Icon';
 
+function getPhotoFocusPercent(value: number | null | undefined): number {
+  if (typeof value !== 'number' || !isFinite(value)) return 50;
+  return Math.max(0, Math.min(100, value));
+}
+
 export interface LegacyEventCardProps {
   event: SUEvent;
   orientation?: 'portrait' | 'landscape';
@@ -15,6 +20,9 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
 
   // Fallbacks for missing data
   const imageUrl = event.photo_url || null;
+  const signageImageUrl = typeof event.signage_photo_url === 'string' ? event.signage_photo_url.trim() : '';
+  const imageFocusX = getPhotoFocusPercent(event.signage_photo_focus_x);
+  const imageFocusY = getPhotoFocusPercent(event.signage_photo_focus_y);
   const title = getDisplayTitle(event.title);
   const dateStr = event?.event_instances?.[0]?.event_instance?.start || event?.first_date || '';
   const date = formatDate(dateStr);
@@ -41,7 +49,12 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
   });
 
   return (
-    <div className="event-card">
+    <div
+      className="event-card"
+      data-photo-focus-x={imageFocusX}
+      data-photo-focus-y={imageFocusY}
+      data-signage-photo-url={orientation === 'landscape' ? signageImageUrl || undefined : undefined}
+    >
       <div className="event-image-container">
         <div className="event-image">
           <div className="event-image-inner">
@@ -52,6 +65,7 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
       </div>
       <div className="event-details">
         <div className="event-details-inner">
+          {orientation === 'landscape' && <p className="event-kicker">Newhouse Events</p>}
           <h2 className={`event-title ${orientation === 'landscape' ? 'event-title--medium' : ''}`}>{title}</h2>
           <div className="event-date-location-wrapper">
           <div className="event-date">

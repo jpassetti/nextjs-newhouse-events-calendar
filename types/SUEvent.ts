@@ -98,6 +98,9 @@ export interface SUEvent {
   localist_url: string;
   localist_ics_url: string;
   photo_url: string | null;
+  signage_photo_url?: string | null;
+  signage_photo_focus_x?: number | null;
+  signage_photo_focus_y?: number | null;
   venue_url: string | null;
   departments: SUEventDepartment[];
 }

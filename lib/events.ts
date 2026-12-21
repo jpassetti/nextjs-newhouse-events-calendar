@@ -5,7 +5,7 @@ export async function getEvents() {
   const url = process.env.EVENTS_API_URL;
   if (!url) throw new Error('Missing EVENTS_API_URL');
   const response = await fetch(url, {
-    next: { revalidate: 300 },
+    next: { revalidate: 3600 },
     signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) throw new Error('Could not fetch events');

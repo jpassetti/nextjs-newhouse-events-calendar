@@ -29,17 +29,16 @@ export async function EventsRotator({ events }: { events: SUEvent[] }) {
             ))}
           </div>
           <div className="landscape-display">
-            <div className="landscape-layout">
-              <div className="landscape-banner">
-                <img src="/upcoming-events.svg" alt="Upcoming events" />
-              </div>
-              <div className={`landscape-rotator landscape-cards-${Math.min(events.length, 3)}`}>
-                {events.slice(0, 3).map(event => (
-                  <div key={event.id} className="landscape-card-wrapper">
-                    <LegacyEventCard event={event} orientation="landscape" />
-                  </div>
-                ))}
-              </div>
+            <div className="landscape-rotator">
+              {events.slice(0, 3).map((event, index) => (
+                <div
+                  key={event.id}
+                  className="landscape-card-wrapper landscape-slide"
+                  style={{ display: index === 0 ? 'block' : 'none' }}
+                >
+                  <LegacyEventCard event={event} orientation="landscape" />
+                </div>
+              ))}
             </div>
           </div>
         </>

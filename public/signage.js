@@ -22,6 +22,77 @@
     }
   }
 
+  function setInlineTypography(selector, properties) {
+    var elements = document.querySelectorAll(selector);
+    var i;
+    var property;
+
+    for (i = 0; i < elements.length; i++) {
+      for (property in properties) {
+        if (Object.prototype.hasOwnProperty.call(properties, property)) {
+          elements[i].style[property] = properties[property];
+        }
+      }
+    }
+  }
+
+  function applyResponsiveTypography() {
+    var portrait = window.innerWidth < window.innerHeight;
+    var uhdPortrait = portrait && window.innerWidth >= 1440 && window.innerHeight >= 2560;
+    var uhdLandscape = !portrait && window.innerWidth >= 2560 && window.innerHeight >= 1440;
+    var largeLandscape = !portrait && window.innerWidth >= 1200;
+    var isUhd = uhdPortrait || uhdLandscape;
+
+    setInlineTypography('.portrait-display .event-title', {
+      fontSize: uhdPortrait ? '96px' : '48px',
+      lineHeight: uhdPortrait ? '1.08' : '1.05'
+    });
+    setInlineTypography('.portrait-display .event-date', {
+      fontSize: uhdPortrait ? '40px' : '24px',
+      lineHeight: uhdPortrait ? '1.25' : '1.5'
+    });
+    setInlineTypography('.portrait-display .event-location', {
+      fontSize: uhdPortrait ? '40px' : '24px',
+      lineHeight: uhdPortrait ? '1.25' : '1.5'
+    });
+    setInlineTypography('.portrait-display .event-description', {
+      fontSize: uhdPortrait ? '40px' : '28px',
+      lineHeight: uhdPortrait ? '1.3' : '1.5'
+    });
+    setInlineTypography('.portrait-display .event-qr-message', {
+      fontSize: uhdPortrait ? '32px' : '24px',
+      lineHeight: uhdPortrait ? '1.25' : '1.5'
+    });
+
+    setInlineTypography('.landscape-rotator .event-kicker', {
+      fontSize: uhdLandscape ? '30px' : '18px',
+      lineHeight: uhdLandscape ? '1.2' : '1.5'
+    });
+    setInlineTypography('.landscape-rotator .event-title', {
+      fontSize: uhdLandscape ? '96px' : largeLandscape ? '48px' : '34px',
+      lineHeight: uhdLandscape ? '1.08' : '1.1'
+    });
+    setInlineTypography('.landscape-rotator .event-date', {
+      fontSize: uhdLandscape ? '48px' : largeLandscape ? '24px' : '20px',
+      lineHeight: uhdLandscape ? '1.25' : '1.5'
+    });
+    setInlineTypography('.landscape-rotator .event-location', {
+      fontSize: uhdLandscape ? '48px' : largeLandscape ? '24px' : '20px',
+      lineHeight: uhdLandscape ? '1.25' : '1.5'
+    });
+    setInlineTypography('.landscape-rotator .event-description', {
+      fontSize: uhdLandscape ? '40px' : '28px',
+      lineHeight: '1.3'
+    });
+
+    setInlineTypography('.no-events-title', {
+      fontSize: isUhd ? '96px' : '48px'
+    });
+    setInlineTypography('.no-events-text', {
+      fontSize: isUhd ? '48px' : '24px'
+    });
+  }
+
   function setLandscapeImageTreatment(card, cardIndex) {
     var image = card.querySelector('.event-image img');
     if (!image) return;
@@ -82,6 +153,17 @@
   for (var cardIndex = 0; cardIndex < landscapeCards.length; cardIndex++) {
     setLandscapeImageTreatment(landscapeCards[cardIndex], cardIndex);
   }
+
+  var typographyReady = false;
+  window.addEventListener('load', function () {
+    window.setTimeout(function () {
+      typographyReady = true;
+      applyResponsiveTypography();
+    }, 2000);
+  });
+  window.addEventListener('resize', function () {
+    if (typographyReady) applyResponsiveTypography();
+  });
 
   window.setInterval(function () {
     if (window.innerWidth >= window.innerHeight) {

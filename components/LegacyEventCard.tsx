@@ -25,7 +25,35 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
   const imageFocusY = getPhotoFocusPercent(event.signage_photo_focus_y);
   const title = getDisplayTitle(event.title);
   const isPortrait = orientation === 'portrait';
-  const landscapeTextStyle = isPortrait ? undefined : { color: '#fff' };
+  const fontFamily = "'ShermanSans', Arial, sans-serif";
+  const titleStyle: React.CSSProperties = {
+    color: '#fff',
+    fontFamily,
+    fontSize: isPortrait ? 48 : 34,
+    fontWeight: 'bold',
+    lineHeight: isPortrait ? 1.05 : 1.1,
+    textAlign: 'left',
+  };
+  const dateStyle: React.CSSProperties = {
+    color: '#fff',
+    fontFamily,
+    fontSize: isPortrait ? 24 : 20,
+    fontWeight: 'bold',
+    lineHeight: 1.5,
+    textAlign: 'left',
+  };
+  const locationStyle: React.CSSProperties = {
+    ...dateStyle,
+    fontWeight: 'normal',
+  };
+  const descriptionStyle: React.CSSProperties = {
+    color: '#fff',
+    fontFamily,
+    fontSize: 28,
+    lineHeight: isPortrait ? 1.5 : 1.3,
+    textAlign: 'left',
+  };
+  const iconBoxStyle: React.CSSProperties = { textAlign: 'center' };
   const portraitImageStyle = isPortrait && imageUrl
     ? { backgroundImage: `url("${imageUrl.replace(/(["\\])/g, '\\$1')}")` }
     : undefined;
@@ -70,29 +98,57 @@ export const LegacyEventCard = async ({ event, orientation = 'portrait' }: Legac
       </div>
       <div className="event-details">
         <div className="event-details-inner">
-          {orientation === 'landscape' && <p className="event-kicker">Newhouse Events</p>}
-          <h2 className={`event-title ${orientation === 'landscape' ? 'event-title--medium' : ''}`} style={landscapeTextStyle}>{title}</h2>
-          <div className="event-date-location-wrapper">
-          <div className="event-date" style={landscapeTextStyle}>
-            <span className="event-icon-box"><Icon name="calendar" size={20} color="#f76900" /></span>
-            <span className="event-date-text">{date}</span>
-          </div>
-          {event.room_number && (
-            <div className="event-location" style={landscapeTextStyle}>
-              <span className="event-icon-box"><Icon name="location" size={20} color="#f76900" /></span>
-              <span className="event-location-text">
-                {event.room_number && <span dangerouslySetInnerHTML={{ __html: formatted }} />}
-              </span>
-            </div>
+          {orientation === 'landscape' && (
+            <p
+              className="event-kicker"
+              style={{
+                color: '#f76900',
+                fontFamily,
+                fontSize: 18,
+                fontWeight: 'bold',
+                letterSpacing: 2,
+                lineHeight: 1.5,
+                textAlign: 'left',
+                textTransform: 'uppercase',
+              }}
+            >
+              Newhouse Events
+            </p>
           )}
+          <h2 className={`event-title ${orientation === 'landscape' ? 'event-title--medium' : ''}`} style={titleStyle}>{title}</h2>
+          <div className="event-date-location-wrapper">
+            <div className="event-date" style={dateStyle}>
+              <span className="event-icon-box" style={iconBoxStyle}><Icon name="calendar" size={20} color="#f76900" /></span>
+              <span className="event-date-text" style={{ fontFamily, wordWrap: 'break-word' }}>{date}</span>
+            </div>
+            {event.room_number && (
+              <div className="event-location" style={locationStyle}>
+                <span className="event-icon-box" style={iconBoxStyle}><Icon name="location" size={20} color="#f76900" /></span>
+                <span className="event-location-text" style={{ fontFamily, wordWrap: 'break-word' }}>
+                  <span dangerouslySetInnerHTML={{ __html: formatted }} />
+                </span>
+              </div>
+            )}
           </div>
           {description && (
-            <div className="event-description">
+            <div className="event-description" style={descriptionStyle}>
               {description}
             </div>
           )}
           {orientation === 'portrait' && description && (
-            <p className="event-qr-message">Scan QR code to view all event information.</p>
+            <p
+              className="event-qr-message"
+              style={{
+                color: '#000e54',
+                fontFamily,
+                fontSize: 24,
+                fontWeight: 'bold',
+                lineHeight: 1.5,
+                textAlign: 'left',
+              }}
+            >
+              Scan QR code to view all event information.
+            </p>
           )}
         </div>
       </div>

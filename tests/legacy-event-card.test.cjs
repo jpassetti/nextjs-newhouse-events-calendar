@@ -91,8 +91,23 @@ test('event excerpts are rendered in both portrait and landscape cards', async (
     assert.ok(findElement(tree, 'event-qr-code'), `${orientation} card should include its QR code`);
     const title = findElement(tree, 'event-title');
     const date = findElement(tree, 'event-date');
+    const description = findElement(tree, 'event-description');
     assert.ok(title);
     assert.ok(date);
+    assert.ok(description);
+    assert.equal(title.props.style.color, '#fff');
+    assert.equal(title.props.style.fontFamily, "'ShermanSans', Arial, sans-serif");
+    assert.equal(title.props.style.fontSize, orientation === 'portrait' ? 48 : 34);
+    assert.equal(date.props.style.color, '#fff');
+    assert.equal(date.props.style.fontSize, orientation === 'portrait' ? 24 : 20);
+    assert.equal(description.props.style.fontSize, 28);
+    if (orientation === 'landscape') {
+      assert.equal(findElement(tree, 'event-kicker').props.style.textTransform, 'uppercase');
+    } else {
+      assert.equal(findElement(tree, 'event-qr-message').props.style.fontSize, 24);
+    }
+    assert.equal(findProp(tree, 'name', 'calendar').props.color, '#f76900');
+    assert.equal(findProp(tree, 'name', 'location').props.color, '#f76900');
 
     const image = findElement(tree, orientation === 'portrait' ? 'event-image-inner--portrait' : 'event-image-inner');
     assert.ok(image, `${orientation} card should include its featured image`);
@@ -103,10 +118,35 @@ test('event excerpts are rendered in both portrait and landscape cards', async (
       assert.equal(image.props.children, false);
     } else {
       assert.equal(image.props.children.type, 'img');
-      assert.equal(title.props.style.color, '#fff');
-      assert.equal(date.props.style.color, '#fff');
-      assert.equal(findProp(tree, 'name', 'calendar').props.color, '#f76900');
-      assert.equal(findProp(tree, 'name', 'location').props.color, '#f76900');
     }
   }
+});
+
+test('empty-feed typography is inline for the legacy signage browser', async () => {
+  const output = ts.transpileModule(fs.readFileSync('components/EventsRotator.tsx', 'utf8'), {
+    compilerOptions: {
+      jsx: ts.JsxEmit.ReactJSX,
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2020,
+    },
+  }).outputText;
+  const context = {
+    exports: {},
+    require: name => {
+      if (name === 'react/jsx-runtime') return { jsx: element, jsxs: element, Fragment: Symbol.for('react.fragment') };
+      if (name === 'qrcode') return { toDataURL: async () => 'data:image/png;base64,qr' };
+      if (name === './LegacyEventCard') return { LegacyEventCard: async () => null };
+      throw new Error(`Unexpected module: ${name}`);
+    },
+  };
+  vm.runInNewContext(output, context);
+
+  const tree = await context.exports.EventsRotator({ events: [] });
+  const title = findElement(tree, 'no-events-title');
+  const text = findElement(tree, 'no-events-text');
+
+  assert.equal(title.props.style.fontSize, 48);
+  assert.equal(title.props.style.color, '#fff');
+  assert.equal(text.props.style.fontSize, 24);
+  assert.equal(text.props.style.color, '#fff');
 });

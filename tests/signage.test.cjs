@@ -12,12 +12,32 @@ function player(count, portrait = true, landscapeCards = [], landscapeSlides = [
   const styles = [];
   const imageRequests = [];
   const imageErrors = [];
+  const eventListeners = {};
+  const typographySelectors = [
+    '.portrait-display .event-title',
+    '.portrait-display .event-date',
+    '.portrait-display .event-location',
+    '.portrait-display .event-description',
+    '.portrait-display .event-qr-message',
+    '.landscape-rotator .event-kicker',
+    '.landscape-rotator .event-title',
+    '.landscape-rotator .event-date',
+    '.landscape-rotator .event-location',
+    '.landscape-rotator .event-description',
+    '.no-events-title',
+    '.no-events-text',
+  ];
+  const typographyElements = {};
+  typographySelectors.forEach(selector => {
+    typographyElements[selector] = [{ style: {} }];
+  });
   const head = { appendChild: style => styles.push(style) };
   const window = {
     innerWidth: wide ? 3840 : portrait ? 1080 : 1920,
     innerHeight: wide ? 2160 : portrait ? 1920 : 1080,
     setInterval: (fn, ms) => timers.push({ fn, ms }),
     setTimeout: (fn, ms) => timers.push({ fn, ms }),
+    addEventListener: (name, fn) => { eventListeners[name] = fn; },
     location: { href: 'http://signage.test/', reload: () => { window.reloaded = true; } },
     console: { error: message => imageErrors.push(message) },
   };
@@ -41,6 +61,7 @@ function player(count, portrait = true, landscapeCards = [], landscapeSlides = [
       querySelectorAll: selector => {
         if (selector === '.portrait-slide') return slides;
         if (selector === '.landscape-slide') return landscapeSlides;
+        if (typographyElements[selector]) return typographyElements[selector];
         return landscapeCards;
       },
       createElement: () => ({ styleSheet: { cssText: '' } }),
@@ -48,7 +69,7 @@ function player(count, portrait = true, landscapeCards = [], landscapeSlides = [
     },
     XMLHttpRequest,
   });
-  return { slides, landscapeSlides, timers, requests, styles, imageRequests, imageErrors, window };
+  return { slides, landscapeSlides, timers, requests, styles, imageRequests, imageErrors, window, eventListeners, typographyElements };
 }
 
 test('portrait cycles through all cards and wraps around', () => {
@@ -78,6 +99,33 @@ test('empty and single-event screens still refresh without rotation errors', () 
     p.timers.find(t => t.ms === 15000).fn();
     assert.equal(p.window.reloaded, true);
   }
+});
+test('inline typography scales for HD, UHD and resize in the ES5 signage player', () => {
+  const p = player(0, false, [], [], true);
+  assert.equal(p.typographyElements['.landscape-rotator .event-title'][0].style.fontSize, undefined);
+  p.eventListeners.load();
+  assert.equal(p.typographyElements['.landscape-rotator .event-title'][0].style.fontSize, undefined);
+  p.timers.find(timer => timer.ms === 2000).fn();
+  assert.equal(p.typographyElements['.landscape-rotator .event-title'][0].style.fontSize, '96px');
+  assert.equal(p.typographyElements['.landscape-rotator .event-date'][0].style.fontSize, '48px');
+  assert.equal(p.typographyElements['.landscape-rotator .event-description'][0].style.fontSize, '40px');
+  assert.equal(p.typographyElements['.landscape-rotator .event-kicker'][0].style.fontSize, '30px');
+  assert.equal(p.typographyElements['.no-events-title'][0].style.fontSize, '96px');
+
+  p.window.innerWidth = 2160;
+  p.window.innerHeight = 2970;
+  p.eventListeners.resize();
+  assert.equal(p.typographyElements['.portrait-display .event-title'][0].style.fontSize, '96px');
+  assert.equal(p.typographyElements['.portrait-display .event-date'][0].style.fontSize, '40px');
+  assert.equal(p.typographyElements['.portrait-display .event-description'][0].style.fontSize, '40px');
+  assert.equal(p.typographyElements['.portrait-display .event-qr-message'][0].style.fontSize, '32px');
+
+  p.window.innerWidth = 1024;
+  p.window.innerHeight = 768;
+  p.eventListeners.resize();
+  assert.equal(p.typographyElements['.landscape-rotator .event-title'][0].style.fontSize, '34px');
+  assert.equal(p.typographyElements['.landscape-rotator .event-date'][0].style.fontSize, '20px');
+  assert.equal(p.typographyElements['.no-events-title'][0].style.fontSize, '48px');
 });
 test('landscape images lead on the left and portrait images remain contained there', () => {
   const portraitImage = {

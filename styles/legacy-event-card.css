@@ -5,14 +5,20 @@
   margin: 0;
   border: none;
   border-radius: 8px;
-  background: #fff;
+  background-color: #000e54;
+  background-image: linear-gradient(to bottom, #203299 0%, #000e54 100%);
   padding: 1rem;
-  font-family: 'ShermanSans', Arial, sans-serif;
-  font-size: 16px;
-  color: #000e54;
   box-sizing: border-box;
   overflow: hidden;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+.event-image,
+.landscape-rotator,
+.landscape-rotator .event-image-container,
+.landscape-rotator .event-details {
+  background-color: #000e54;
+  background-image: linear-gradient(to bottom, #203299 0%, #000e54 100%);
 }
 
 /* Image container with relative positioning for QR code */
@@ -42,7 +48,7 @@
 .portrait-display .event-image-inner--portrait {
   width: 100%;
   height: 54vh;
-  background-color: #000e54;
+  background-color: transparent;
   background-position: center;
   background-repeat: no-repeat;
   background-size: contain;
@@ -80,9 +86,6 @@
 
 /* QR code message */
 .event-qr-message {
-  font-size: 24px;
-  font-weight: bold;
-  color: #000e54;
   margin: 16px 0;
   padding: 12px;
   background-color: #f0f0f0;
@@ -100,28 +103,13 @@
 .no-events-inner {
   display: table-cell;
   vertical-align: middle;
-  text-align: center;
   padding: 1rem;
 }
 .no-events-title {
-  font-size: 48px;
-  color: #ffffff;
   margin: 0 0 8px 0;
 }
 .no-events-text {
-  font-size: 24px;
-  color: #ffffff;
   margin: 0 0 16px 0;
-}
-
-@media screen and (min-width: 1440px) and (min-height: 1440px) {
-  .no-events-title {
-    font-size: 96px;
-  }
-
-  .no-events-text {
-    font-size: 48px;
-  }
 }
 
 .no-events-qr {
@@ -129,7 +117,6 @@
   position: static;
   display: block;
   margin: 12px auto 0 auto;
-  text-align: center;
   background: transparent;
   padding: 8px;
 }
@@ -184,8 +171,6 @@
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
-  color: #fff;
-  text-align: left;
   overflow: hidden;
   box-shadow: none;
 }
@@ -217,8 +202,6 @@
   margin: 0;
   padding: 36px;
   background-color: #000e54;
-  color: #fff;
-  text-align: left;
 }
 
 .landscape-rotator .event-details-inner {
@@ -229,18 +212,10 @@
 
 .landscape-rotator .event-kicker {
   margin: 0 0 20px;
-  color: #f76900;
-  font-size: 18px;
-  font-weight: bold;
-  letter-spacing: 2px;
-  text-transform: uppercase;
 }
 
 .landscape-rotator .event-title--medium {
   margin-bottom: 20px;
-  color: #fff;
-  font-size: 34px;
-  line-height: 1.1;
 }
 
 .landscape-rotator .event-date,
@@ -249,8 +224,6 @@
   display: block;
   min-height: 1.5em;
   padding-left: 32px;
-  color: #fff;
-  font-size: 20px;
 }
 
 .landscape-rotator .event-date-text,
@@ -267,8 +240,6 @@
 
 .landscape-rotator .event-description {
   margin-top: 24px;
-  color: #fff;
-  line-height: 1.3;
 }
 
 .landscape-rotator .event-icon-box {
@@ -278,7 +249,6 @@
   display: block;
   width: 32px;
   height: 100%;
-  text-align: center;
 }
 
 .landscape-rotator .event-icon-box > span {
@@ -337,21 +307,12 @@
 }
 
 .event-title {
-  font-size: 48px;
   margin: 0 0 16px 0;
-  color: #000e54;
-}
-
-.event-title--medium {
-  font-size: 32px;
-  line-height: 1.1;
 }
 
 .event-date,
 .event-location {
-  font-size: 24px;
   margin-bottom: 6px;
-  color: #000e54;
   display: table;
   width: 100%;
 }
@@ -360,7 +321,6 @@
   display: table-cell;
   width: 30px;
   vertical-align: top;
-  text-align: center;
 }
 
 .event-icon-box svg {
@@ -380,14 +340,8 @@
   padding-bottom: 16px;
 }
 
-.event-date {
-  font-weight: bold;
-}
-
 .event-description {
-  font-size: 28px;
   margin-top: 10px;
-  color: #000e54;
 }
 
 .portrait-display .event-date,
@@ -411,7 +365,6 @@
   display: block;
   width: 30px;
   height: 100%;
-  text-align: center;
 }
 
 .portrait-display .event-icon-box > span {
@@ -423,12 +376,6 @@
 
 /* Portrait UHD displays (2160 × 3840 and similar). */
 @media screen and (orientation: portrait) and (min-width: 1440px) and (min-height: 2560px) {
-  .portrait-display .event-title {
-    font-size: 96px;
-    line-height: 1.08;
-    margin-bottom: 32px;
-  }
-
   .portrait-display .event-details {
     padding: 48px;
   }
@@ -437,28 +384,15 @@
     padding: 32px;
   }
 
-  .portrait-display .event-date,
-  .portrait-display .event-location {
-    font-size: 40px;
-    line-height: 1.25;
-    min-height: 1.25em;
-    margin-bottom: 12px;
-    padding-left: 48px;
-  }
-
   .portrait-display .event-icon-box {
     width: 48px;
   }
 
   .portrait-display .event-description {
-    font-size: 40px;
-    line-height: 1.3;
     margin-top: 24px;
   }
 
   .portrait-display .event-qr-message {
-    font-size: 32px;
-    line-height: 1.25;
     padding: 20px;
   }
 
@@ -473,17 +407,8 @@
 
 /* Larger landscape screens. */
 @media screen and (orientation: landscape) and (min-width: 1200px) {
-  .landscape-rotator .event-title--medium {
-    font-size: 48px;
-  }
-
   .landscape-rotator .event-details {
     padding: 48px;
-  }
-
-  .landscape-rotator .event-date,
-  .landscape-rotator .event-location {
-    font-size: 24px;
   }
 
   .landscape-rotator .event-date,
@@ -512,32 +437,14 @@
 @media screen and (orientation: landscape) and (min-width: 2560px) and (min-height: 1440px) {
   .landscape-rotator .event-kicker {
     margin-bottom: 32px;
-    font-size: 30px;
-    line-height: 1.2;
-  }
-
-  .no-events-title {
-    font-size: 96px;
-  }
-
-  .no-events-text {
-    font-size: 48px;
   }
 
   .landscape-rotator .event-details {
     padding: 72px;
   }
 
-  .landscape-rotator .event-title--medium {
-    font-size: 96px;
-    line-height: 1.08;
-    margin-bottom: 32px;
-  }
-
   .landscape-rotator .event-date,
   .landscape-rotator .event-location {
-    font-size: 48px;
-    line-height: 1.25;
     min-height: 1.25em;
     margin-bottom: 12px;
   }
@@ -549,7 +456,6 @@
 
   .landscape-rotator .event-description {
     margin-top: 32px;
-    font-size: 40px;
   }
 
   .landscape-rotator .event-icon-box {
@@ -563,11 +469,6 @@
 
   .landscape-rotator .event-icon-box svg {
     transform: scale(1.5);
-  }
-
-  .landscape-rotator .event-date-text,
-  .landscape-rotator .event-location-text {
-    word-wrap: break-word;
   }
 
   .landscape-rotator .event-qr-code {

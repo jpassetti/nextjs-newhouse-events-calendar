@@ -100,10 +100,10 @@
 
   window.setTimeout(function () {
     // An expired ISR page is served once while regeneration runs in the background.
-    // Warm it first, then reload after one minute to pick up the regenerated HTML.
+    // Warm it first, then reload after 15 seconds to pick up the regenerated HTML.
     var request = new XMLHttpRequest();
     request.open('GET', window.location.href, true);
     request.send();
-    window.setTimeout(function () { window.location.reload(); }, 60000);
-  }, 3600000);
+    window.setTimeout(function () { window.location.reload(); }, 15000);
+  }, 300000);
 }());

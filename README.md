@@ -14,9 +14,9 @@ npm start
 
 Deploy to a Next.js host that supports Incremental Static Regeneration (ISR). This is not `output: 'export'`: a directory of static files alone cannot regenerate itself. When self-hosting multiple instances, use a shared cache or a single instance.
 
-## Hourly refresh and failure behavior
+## Five-minute prototype refresh and failure behavior
 
-`app/page.tsx`, the events API route, and the upstream fetch use a 3,600-second revalidation period. `public/signage.js` requests the page every hour to trigger regeneration, then reloads one minute later to pick up the regenerated HTML. The initial HTML already contains events, descriptions, dates and PNG QR codes. Screen content does not depend on client-side React hydration, browser fetch, canvas, localStorage, or Tailwind.
+`app/page.tsx`, the events API route, and the upstream fetch use a 300-second revalidation period. `public/signage.js` requests the page every five minutes to trigger regeneration, then reloads 15 seconds later to pick up the regenerated HTML. The initial HTML already contains events, descriptions, dates and PNG QR codes. Screen content does not depend on client-side React hydration, browser fetch, canvas, localStorage, or Tailwind.
 
 `public/signage.js` is deliberately ES5. Landscape slides place the featured image on the left and the event information in a fixed SU navy panel on the right. Horizontal images fill the left area with proportional cropping; portrait images use a contained area without stretching or cropping. Landscape QR codes sit above the text panel in the lower-right corner. The delayed reload accounts for ISR serving the previous page while it regenerates in the background. This is request-driven regeneration, not a scheduled job or an exact wall-clock update guarantee.
 
